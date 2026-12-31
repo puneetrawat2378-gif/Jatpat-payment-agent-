@@ -22,7 +22,7 @@ def generate_script(topic):
 
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-1.5-flash",
+        model="gemini-3.5-flash",
         contents=(
             f"Write a concise, engaging 15-second short-video script about {topic}. "
             "Include a hook, 2 or 3 key points, and a clear ending."
