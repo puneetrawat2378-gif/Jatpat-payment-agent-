@@ -1,10 +1,10 @@
-import os
+ import os
 import subprocess
 import textwrap
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 from google.oauth2.credentials import Credentials
-import anthropic
+from google import genai
 
 def analyze_and_plan():
     print("एनालिटिक्स और ट्रेंड्स की जाँच हो रही है...")
@@ -12,25 +12,21 @@ def analyze_and_plan():
 
 def generate_script(topic):
     print(f"[{topic}] के लिए स्क्रिप्ट तैयार की जा रही है...")
-    api_key = os.getenv("ANTHROPIC_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError(
-            "ANTHROPIC_API_KEY is missing. Add it to GitHub Secrets."
+            "GEMINI_API_KEY is missing. Add it to GitHub Secrets."
         )
 
-    client = anthropic.Anthropic(api_key=api_key)
-    response = client.messages.create(
-        model="claude-3-5-sonnet-latest",
-        max_tokens=500,
-        messages=[{
-            "role": "user",
-            "content": (
-                f"Write a concise, engaging 15-second short-video script about "
-                f"{topic}. Include a hook, 2 or 3 key points, and a clear ending."
-            )
-        }]
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=(
+            f"Write a concise, engaging 15-second short-video script about "
+            f"{topic}. Include a hook, 2 or 3 key points, and a clear ending."
+        )
     )
-    return response.content[0].text.strip()
+    return response.text.strip()
 
 def create_video(script):
     print("वीडियो रेंडर किया जा रहा है...")
@@ -121,7 +117,7 @@ def main():
     script = generate_script(topic)
     video_path = create_video(script)
     upload_to_youtube(video_path, f"Viral: {topic}", script[:100])
-    print("ऑटोमेशन का कार्य सफलतापूर्वक पूरा हुआ।")
+    print("ऑटोमेशन का कार्य सफलतापूर्वक पूरा हुआ!")
 
 if __name__ == "__main__":
     main()
