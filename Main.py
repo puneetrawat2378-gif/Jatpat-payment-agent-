@@ -6,9 +6,11 @@ from googleapiclient.http import MediaFileUpload
 from google.oauth2.credentials import Credentials
 from google import genai
 
+
 def analyze_and_plan():
     print("एनालिटिक्स और ट्रेंड्स की जाँच हो रही है...")
     return "Tech news and AI tools"
+
 
 def generate_script(topic):
     print(f"[{topic}] के लिए स्क्रिप्ट तैयार की जा रही है...")
@@ -20,18 +22,20 @@ def generate_script(topic):
 
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-1.5-flash",
         contents=(
-            f"Write a concise, engaging 15-second short-video script about "
-            f"{topic}. Include a hook, 2 or 3 key points, and a clear ending."
-        )
+            f"Write a concise, engaging 15-second short-video script about {topic}. "
+            "Include a hook, 2 or 3 key points, and a clear ending."
+        ),
     )
     return response.text.strip()
+
 
 def create_video(script):
     print("वीडियो रेंडर किया जा रहा है...")
     video_path = "/tmp/final_video.mp4"
     text_path = "/tmp/final_video.txt"
+
     clean_lines = []
     for paragraph in script.splitlines():
         clean_lines.extend(textwrap.wrap(paragraph.strip(), width=34) or [""])
@@ -62,9 +66,11 @@ def create_video(script):
         video_path,
     ]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+
     if not os.path.exists(video_path) or os.path.getsize(video_path) == 0:
         raise RuntimeError("FFmpeg did not produce a valid MP4 file.")
     return video_path
+
 
 def upload_to_youtube(video_path, title, description):
     print("यूट्यूब पर वीडियो पब्लिश किया जा रहा है...")
@@ -112,12 +118,14 @@ def upload_to_youtube(video_path, title, description):
     response = request.execute()
     print(f"YouTube video uploaded. Video ID: {response['id']}")
 
+
 def main():
     topic = analyze_and_plan()
     script = generate_script(topic)
     video_path = create_video(script)
     upload_to_youtube(video_path, f"Viral: {topic}", script[:100])
     print("ऑटोमेशन का कार्य सफलतापूर्वक पूरा हुआ!")
+
 
 if __name__ == "__main__":
     main()
